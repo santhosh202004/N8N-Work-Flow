@@ -1,0 +1,482 @@
+{
+  "name": "Email Filter To Whatsapp",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        208,
+        -16
+      ],
+      "id": "9a313bfc-f3bb-40f7-9699-602d62f6d707",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "returnAll": true,
+        "simple": false,
+        "filters": {
+          "includeSpamTrash": true,
+          "receivedAfter": "2025-09-20T00:00:00",
+          "sender": "santhoshkumart.22bsr@kongu.edu"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        432,
+        -16
+      ],
+      "id": "8c9ab34b-eb46-424c-b40f-5255c4f29bae",
+      "name": "Get Messages",
+      "webhookId": "358ae823-598e-49ed-95fc-39e8f4ee93f4",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1KKaesaYk0SpvDrMQYCocJlCNRMe_jI5CccBCCUV6bDQ",
+          "mode": "list",
+          "cachedResultName": "Email Filtered ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1KKaesaYk0SpvDrMQYCocJlCNRMe_jI5CccBCCUV6bDQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1KKaesaYk0SpvDrMQYCocJlCNRMe_jI5CccBCCUV6bDQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ID": "={{ $json.id }}",
+            "HTML": "={{ $json.html }}",
+            "DELIVERD-TO": "={{ $json.headers['delivered-to'] }}",
+            "TEXT": "={{ $json.text }}",
+            "SUBJECT": "={{ $json.subject }}",
+            "DATE": "={{ $json.date }}",
+            "FROM": "={{ $json.from.value[0].address }}",
+            "FROM-NAME": "={{ $json.from.value[0].name }}"
+          },
+          "matchingColumns": [
+            "ID"
+          ],
+          "schema": [
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "DATE",
+              "displayName": "DATE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "DELIVERD-TO",
+              "displayName": "DELIVERD-TO",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "HTML",
+              "displayName": "HTML",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "TEXT",
+              "displayName": "TEXT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "SUBJECT",
+              "displayName": "SUBJECT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "FROM",
+              "displayName": "FROM",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "FROM-NAME",
+              "displayName": "FROM-NAME",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        656,
+        -16
+      ],
+      "id": "25be70ce-b063-4121-9216-8be2428fa5f6",
+      "name": "Inserting Mail Data",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        208,
+        432
+      ],
+      "id": "6abcf09b-69b1-457c-b74b-61692ef188b9",
+      "name": "Schedule Trigger",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "from": "whatsaap:+917812817420",
+        "to": "whatsaap:+14155238886",
+        "message": "={{ $('Get Messages').item.json.text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.twilio",
+      "typeVersion": 1,
+      "position": [
+        208,
+        656
+      ],
+      "id": "d784b8f7-489a-4545-979a-b77ce23001fe",
+      "name": "Send an SMS/MMS/WhatsApp message",
+      "alwaysOutputData": false,
+      "executeOnce": false,
+      "retryOnFail": false,
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "740332049173787",
+        "recipientPhoneNumber": "+917812817420",
+        "textBody": "=from:{{ $json['DELIVERD-TO'] }}\n\nmessage:{{ $json.TEXT }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        208,
+        208
+      ],
+      "id": "c383124f-e7b5-4046-a781-19fa4061e5c4",
+      "name": "Send message",
+      "webhookId": "18267b39-793e-429f-b6b3-fcbabfee3550",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1KKaesaYk0SpvDrMQYCocJlCNRMe_jI5CccBCCUV6bDQ",
+          "mode": "list",
+          "cachedResultName": "Email Filtered ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1KKaesaYk0SpvDrMQYCocJlCNRMe_jI5CccBCCUV6bDQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1KKaesaYk0SpvDrMQYCocJlCNRMe_jI5CccBCCUV6bDQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ID": "={{ $json.id }}",
+            "HTML": "={{ $json.html }}",
+            "DELIVERD-TO": "={{ $json.headers['delivered-to'] }}",
+            "TEXT": "={{ $json.text }}",
+            "SUBJECT": "={{ $json.subject }}",
+            "DATE": "={{ $json.date }}",
+            "FROM": "={{ $json.from.value[0].address }}",
+            "FROM-NAME": "={{ $json.from.value[0].name }}"
+          },
+          "matchingColumns": [
+            "ID"
+          ],
+          "schema": [
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "DATE",
+              "displayName": "DATE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "DELIVERD-TO",
+              "displayName": "DELIVERD-TO",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "HTML",
+              "displayName": "HTML",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "TEXT",
+              "displayName": "TEXT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "SUBJECT",
+              "displayName": "SUBJECT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "FROM",
+              "displayName": "FROM",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "FROM-NAME",
+              "displayName": "FROM-NAME",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        144,
+        880
+      ],
+      "id": "5f7c87d7-8129-401d-a7d9-f8ba259f1b7b",
+      "name": "Inserting Mail Data1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "iVjPmy6ZwKpNLpH1",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "740332049173787",
+        "recipientPhoneNumber": "+917812817420",
+        "textBody": "=message time:{{ $json.Hour }}/{{ $json.Minute }}/{{ $json.Hour }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        656,
+        880
+      ],
+      "id": "78c51bce-6192-4c22-b982-28aa5b7bac86",
+      "name": "Send message1",
+      "webhookId": "18267b39-793e-429f-b6b3-fcbabfee3550",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "2itsWAO1czSeO5CT",
+          "name": "WhatsApp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {
+          "sender": "santhoshkumart.22bsr@kongu.edu"
+        }
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -16,
+        880
+      ],
+      "id": "970d3d33-202b-4362-aa68-d3be99e728c7",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "TNGejEmlbIYo1aiJ",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        352,
+        880
+      ],
+      "id": "5dee4012-70dc-4837-acc2-abd1edb0856a",
+      "name": "Schedule Trigger1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get Messages": {
+      "main": [
+        [
+          {
+            "node": "Inserting Mail Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inserting Mail Data1": {
+      "main": [
+        []
+      ]
+    },
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Inserting Mail Data1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get Messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger1": {
+      "main": [
+        [
+          {
+            "node": "Send message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "3167a476-ea65-40c3-9f2c-a28d03facada",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b46f047c33286151e0ae6016a4b688bc880958587595e346158d2e1bcda8d5af"
+  },
+  "id": "PhprvQvTOImkYkOc",
+  "tags": []
+}

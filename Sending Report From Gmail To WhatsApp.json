@@ -1,0 +1,464 @@
+{
+  "name": "Sending Report From Gmail To WhatsApp",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {
+          "sender": "notifications.ctrlnext@gmail.com"
+        }
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -432,
+        400
+      ],
+      "id": "ef96e29a-ecdf-4ce8-b6a0-120fb584cf5e",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "aA0K0tyMpJhGmTkD",
+          "name": "Personal Gmail Account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "jsCode": "let emailHTML = $input.first().json.snippet; // Gmail email body (HTML)\n\n// 1️⃣ Decode HTML entities\nemailHTML = emailHTML\n  .replace(/&#39;/g, \"'\")\n  .replace(/&quot;/g, '\"')\n  .replace(/&amp;/g, '&')\n  .replace(/&lt;/g, '<')\n  .replace(/&gt;/g, '>');\n\n// 2️⃣ Replace common HTML line breaks with \\n\nemailHTML = emailHTML.replace(/<br\\s*\\/?>/gi, '\\n');\nemailHTML = emailHTML.replace(/<\\/h2>|<\\/h3>/gi, '\\n'); // end of headings\nemailHTML = emailHTML.replace(/<h2[^>]*>|<h3[^>]*>/gi, ''); // remove start of headings\n\n// 3️⃣ Remove all other HTML tags\nlet emailText = emailHTML.replace(/<\\/?[^>]+(>|$)/g, \"\");\n\n// 4️⃣ Split by lines and clean empty spaces\nlet lines = emailText.split(/\\r?\\n/).map(l => l.trim()).filter(l => l);\n\n// 5️⃣ Take only the first 6 lines (summary)\nlet summary = lines.slice(0, 6).join('\\n');\n\n// 6️⃣ Return WhatsApp-ready message\nreturn { json: { message: summary } };\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -208,
+        400
+      ],
+      "id": "0a632550-4a2b-4931-964c-e6cb60aea402",
+      "name": "Code in JavaScript",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0191dd5c-a484-495e-984f-34b51127ffeb",
+              "leftValue": "={{ $json.Subject }}",
+              "rightValue": "Report Amazon",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        -432,
+        -48
+      ],
+      "id": "813b2964-206f-44a2-9ecf-88e4ba142288",
+      "name": "Filter",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -432,
+        176
+      ],
+      "id": "a808f625-a0a3-4237-bcea-a36061b6aced",
+      "name": "Get many messages",
+      "webhookId": "51e64942-2f46-43e0-be52-cdab17d228ee",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "aA0K0tyMpJhGmTkD",
+          "name": "Personal Gmail Account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "851918357998622",
+        "recipientPhoneNumber": "+917812817420",
+        "textBody": "={{ $json.message }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        16,
+        400
+      ],
+      "id": "7a1e9fd8-3b84-4290-b1b5-10eb52353c06",
+      "name": "Send message",
+      "webhookId": "53d24779-4811-43c2-a1be-528eeb3f547d",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "LoFrdHzRfcsqH3Bq",
+          "name": "WhatsApp account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "includeSpamTrash": true,
+          "sender": "notifications.ctrlnext@gmail.com"
+        },
+        "options": {
+          "dataPropertyAttachmentsPrefixName": "",
+          "downloadAttachments": true
+        }
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -784,
+        816
+      ],
+      "id": "2d80c79c-1aee-4cc8-bff9-4149387c3699",
+      "name": "Gmail Trigger1",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "aA0K0tyMpJhGmTkD",
+          "name": "Personal Gmail Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "851918357998622",
+        "recipientPhoneNumber": "+917812817420",
+        "messageType": "image",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        -432,
+        1232
+      ],
+      "id": "788c2dbb-f64d-4cc3-ab2a-58f108960553",
+      "name": "Send message2",
+      "webhookId": "efe1a156-11ea-4086-8994-d319e1055640",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "zVfohwNIYAhPFq5J",
+          "name": "Ctrl_Next WhatsApp"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1bf07a9c-7050-4575-80eb-8a6fe0677706",
+              "leftValue": "={{ $json.subject }}",
+              "rightValue": "=Amazon Report - BAWA",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "4a04e2c6-bb6b-4f90-b65b-7c6a11810292",
+              "leftValue": "={{ $json.subject }}",
+              "rightValue": "Amazon Report - ITEX",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        -352,
+        672
+      ],
+      "id": "9edf4541-a18a-40e7-b529-824e3462dac0",
+      "name": "Filter1"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "851918357998622",
+        "recipientPhoneNumber": "=+917812817420",
+        "messageType": "image",
+        "mediaPath": "useMedian8n",
+        "mediaPropertyName": "attachment_0",
+        "additionalFields": {
+          "mediaCaption": "={{ $json.client }}"
+        }
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        64,
+        704
+      ],
+      "id": "e6a52672-d08a-4671-823c-5c6379ebfd36",
+      "name": "Send message3",
+      "webhookId": "a69b4c72-b694-4d51-aa52-ac7dcab1fd8e",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "zVfohwNIYAhPFq5J",
+          "name": "Ctrl_Next WhatsApp"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1770fadb-0e26-4526-b91b-ee916547270c",
+              "leftValue": "={{ $json.subject }}",
+              "rightValue": "Amazon Report - All Clients",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        -208,
+        912
+      ],
+      "id": "2ec92411-d12f-407a-911a-39358555a72f",
+      "name": "Filter2"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "851918357998622",
+        "recipientPhoneNumber": "=+917812817420",
+        "messageType": "image",
+        "mediaPath": "useMedian8n",
+        "mediaPropertyName": "attachment_0",
+        "additionalFields": {
+          "mediaCaption": "imag1"
+        }
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        16,
+        816
+      ],
+      "id": "b29dee38-b236-42b2-afeb-2c053b28bd25",
+      "name": "Send message4",
+      "webhookId": "a69b4c72-b694-4d51-aa52-ac7dcab1fd8e",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "zVfohwNIYAhPFq5J",
+          "name": "Ctrl_Next WhatsApp"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "851918357998622",
+        "recipientPhoneNumber": "+917812817420",
+        "messageType": "image",
+        "mediaPath": "useMedian8n",
+        "mediaPropertyName": "image2: attachment_1",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        16,
+        1008
+      ],
+      "id": "d4a5c9df-bac3-4ade-9d9a-cab0dbdfd20e",
+      "name": "Send message5",
+      "webhookId": "a69b4c72-b694-4d51-aa52-ac7dcab1fd8e",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "zVfohwNIYAhPFq5J",
+          "name": "Ctrl_Next WhatsApp"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const subject = $json.subject || \"\";\nif (subject.includes(\"Amazon Report - ITEX\")) {\n  return [{ client: \"ITEX\" }];\n} else if (subject.includes(\"Amazon Report - BAWA\")) {\n  return [{ client: \"BAWA\" }];\n} else {\n  return [];\n}\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        80,
+        544
+      ],
+      "id": "a0f1a75f-a478-4fb2-94b1-67025a639f2b",
+      "name": "Code in JavaScript1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        []
+      ]
+    },
+    "Get many messages": {
+      "main": [
+        []
+      ]
+    },
+    "Gmail Trigger1": {
+      "main": [
+        [
+          {
+            "node": "Filter1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Filter2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send message3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter2": {
+      "main": [
+        [
+          {
+            "node": "Send message4",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send message5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "9ac7647f-110b-40ac-a98a-ce4ca34df988",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8420d4ae96001440855505dded12dd929d597cfe891957f3a79386a57df577f0"
+  },
+  "id": "hRIaIobAV84a9me1",
+  "tags": []
+}
